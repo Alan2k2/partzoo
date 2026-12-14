@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -8,14 +7,14 @@ import '../core/token_storage.dart';
 class ApiService {
   static VoidCallback? onSessionExpired;
 
+  /// Defaults to the hosted Render backend.
+  /// Override for local dev with: --dart-define=API_BASE_URL=http://10.0.2.2:8000
   static String get hostUrl {
     const envBase = String.fromEnvironment('API_BASE_URL');
-    if (envBase.isNotEmpty) return envBase;
-    if (kIsWeb) return 'http://127.0.0.1:8000';
-    try {
-      if (Platform.isAndroid) return 'http://10.0.2.2:8000';
-    } catch (_) {}
-    return 'http://127.0.0.1:8000';
+    if (envBase.isNotEmpty) {
+      return envBase.endsWith('/') ? envBase.substring(0, envBase.length - 1) : envBase;
+    }
+    return 'https://partzzo-api.onrender.com';
   }
 
   static String get baseUrl => '$hostUrl/api/v1';
