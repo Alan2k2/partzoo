@@ -56,17 +56,19 @@ class ApiService {
     return false;
   }
 
+  static const Duration _timeout = Duration(seconds: 45);
+
   static Future<http.Response> _send(
     Future<http.Response> Function(Map<String, String> headers) requestFn, {
     bool auth = true,
   }) async {
     var headers = await _headers(auth: auth);
-    var resp = await requestFn(headers);
+    var resp = await requestFn(headers).timeout(_timeout);
     if (resp.statusCode == 401 && auth) {
       final refreshed = await _tryRefreshToken();
       if (refreshed) {
         headers = await _headers(auth: true);
-        resp = await requestFn(headers);
+        resp = await requestFn(headers).timeout(_timeout);
       }
     }
     return resp;
